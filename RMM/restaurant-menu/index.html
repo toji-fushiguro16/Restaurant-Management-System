@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="AYYA Restaurant - Cloud-Powered Restaurant Menu Management System using Firebase Firestore.">
+  <title>AYYA Restaurant - Menu Management</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo-group">
+        <span class="logo-icon">🍽️</span>
+        <div>
+          <h1>AYYA Restaurant</h1>
+          <p class="tagline">Cloud-Powered Menu Management System</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <div id="cloudStatus" class="cloud-status status-demo">
+          <span class="status-dot"></span>
+          <span id="statusText">Cloud Storage Mode</span>
+        </div>
+        <button type="button" id="loadSampleBtn" class="btn btn-outline">
+          ✨ Load Sample Menu
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- Dashboard Statistics -->
+    <section class="dashboard" aria-label="Dashboard statistics">
+      <div class="stat-card">
+        <div class="stat-icon-wrapper icon-total">📋</div>
+        <div class="stat-info">
+          <span class="stat-value" id="totalCount">0</span>
+          <span class="stat-label">Total Menu Items</span>
+        </div>
+      </div>
+      <div class="stat-card stat-available">
+        <div class="stat-icon-wrapper icon-available">✅</div>
+        <div class="stat-info">
+          <span class="stat-value" id="availableCount">0</span>
+          <span class="stat-label">Available Items</span>
+        </div>
+      </div>
+      <div class="stat-card stat-unavailable">
+        <div class="stat-icon-wrapper icon-unavailable">❌</div>
+        <div class="stat-info">
+          <span class="stat-value" id="unavailableCount">0</span>
+          <span class="stat-label">Unavailable Items</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Add / Edit Form -->
+    <section class="form-section">
+      <div class="section-title-wrap">
+        <h2 id="formTitle">Add New Menu Item</h2>
+        <span class="section-subtitle">Fill in the item details to update AYYA Restaurant menu</span>
+      </div>
+      <form id="menuForm" novalidate>
+        <input type="hidden" id="editId" value="">
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="foodName">Food Name <span class="required">*</span></label>
+            <input type="text" id="foodName" placeholder="e.g. AYYA Special Chettinad Biryani" required>
+          </div>
+
+          <div class="form-group">
+            <label for="category">Category <span class="required">*</span></label>
+            <select id="category" required>
+              <option value="">Select Category</option>
+              <option value="Starters">Starters</option>
+              <option value="Main Course">Main Course</option>
+              <option value="Biryani">Biryani</option>
+              <option value="Desserts">Desserts</option>
+              <option value="Beverages">Beverages</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="price">Price (₹) <span class="required">*</span></label>
+            <input type="number" id="price" placeholder="e.g. 280" min="1" step="1" required>
+          </div>
+
+          <div class="form-group">
+            <label for="availability">Availability <span class="required">*</span></label>
+            <select id="availability" required>
+              <option value="true">Available</option>
+              <option value="false">Unavailable</option>
+            </select>
+          </div>
+
+          <div class="form-group form-full">
+            <label for="description">Description <span class="required">*</span></label>
+            <textarea id="description" rows="2" placeholder="Describe the ingredients, taste, or preparation style..." required></textarea>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" id="submitBtn">
+            ➕ Add Menu Item
+          </button>
+          <button type="button" class="btn btn-secondary" id="cancelEditBtn" style="display: none;">
+            Cancel Edit
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Search & Category Filter Controls -->
+    <section class="controls-section">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="searchInput" placeholder="Search menu by food name...">
+      </div>
+      <div class="filter-box">
+        <label for="categoryFilter">Category Filter</label>
+        <select id="categoryFilter">
+          <option value="all">All Categories</option>
+          <option value="Starters">Starters</option>
+          <option value="Main Course">Main Course</option>
+          <option value="Biryani">Biryani</option>
+          <option value="Desserts">Desserts</option>
+          <option value="Beverages">Beverages</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- Menu Display Grid -->
+    <section class="menu-section">
+      <div class="menu-header">
+        <div>
+          <h2>AYYA Menu Items</h2>
+          <p id="menuCountLabel" class="menu-count-text">Showing 0 items</p>
+        </div>
+      </div>
+
+      <div id="menuGrid" class="menu-grid">
+        <!-- Menu cards rendered dynamically by JavaScript -->
+      </div>
+
+      <div id="emptyState" class="empty-state" style="display: none;">
+        <span class="empty-icon">🍲</span>
+        <h3>No menu items found</h3>
+        <p>Try clearing your search filters or click "Load Sample Menu" to get started.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" style="display: none;"></div>
+
+  <!-- Firebase SDK (Compat Libraries via CDN) -->
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
